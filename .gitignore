@@ -1,0 +1,12 @@
+# Browser-generated ruleset cache
+_metadata/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Packaged release artifacts
+*.zip
+*.crx
+*.pem
