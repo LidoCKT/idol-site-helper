@@ -483,6 +483,17 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
         return true;
     }
 
+    if (message?.type === 'idol-batch-download-one' && downloadOrigins.has(senderOrigin)) {
+        downloadOneToFolder(message).then(
+            (downloadId) => respond({ ok: true, downloadId }),
+            (error) => {
+                console.error('Could not batch download image:', error);
+                respond({ ok: false, error: String(error?.message || '下载失败') });
+            },
+        );
+        return true;
+    }
+
     if (!siteOrigins.has(senderOrigin)) return;
 
     if (message?.type === 'idol-brightcove-download-audio') {
@@ -491,17 +502,6 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
             (error) => {
                 console.error('Could not download Brightcove audio:', error);
                 respond({ ok: false, error: String(error?.message || '语音下载失败') });
-            },
-        );
-        return true;
-    }
-
-    if (message?.type === 'idol-batch-download-one') {
-        downloadOneToFolder(message).then(
-            (downloadId) => respond({ ok: true, downloadId }),
-            (error) => {
-                console.error('Could not batch download image:', error);
-                respond({ ok: false, error: String(error?.message || '下载失败') });
             },
         );
         return true;
