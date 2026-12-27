@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "偶像官网 · 手机竖屏",
-  "version": "1.0.1",
-  "description": "面向日向坂46 / 櫻坂46 / 乃木坂46 等偶像官网的浏览器扩展：居中手机竖屏预览、FC 路径常驻手机 UA、右键与遮罩解禁，以及首页 Banner、经理日记、HISTORY、MEMBER、博客与 GREETING 原图及语音下载。",
+  "version": "1.1.0",
+  "description": "面向日向坂46 / 櫻坂46 / 乃木坂46 等偶像官网的浏览器扩展：居中手机竖屏预览、FC 路径常驻手机 UA、右键与遮罩解禁，以及首页 Banner、经理日记（含视频）、FC 动画、HISTORY、MEMBER、博客与 GREETING 原图及音视频下载。",
   "permissions": [
     "debugger",
     "downloads",
@@ -97,6 +97,7 @@
         "https://sakurazaka46.com/s/s46/diary/managers_diary/*"
       ],
       "js": [
+        "brightcove-video.js",
         "diary-media.js"
       ],
       "run_at": "document_idle",
@@ -113,6 +114,17 @@
       ],
       "js": [
         "batch-download.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://www.hinatazaka46.com/s/official/diary/detail/*",
+        "https://sakurazaka46.com/s/s46/diary/detail/*"
+      ],
+      "js": [
+        "brightcove-video.js"
       ],
       "run_at": "document_idle",
       "all_frames": true

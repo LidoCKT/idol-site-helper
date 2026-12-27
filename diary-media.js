@@ -11,14 +11,14 @@
 
     const SITE_CONFIG = location.hostname.includes('hinatazaka46.com')
         ? {
-              prefix: 'hinatazaka',
+              prefix: 'hinatazaka46',
               cardSelector: '.p-managerdiary-article',
               sliderSelector: '.js-managerdiary-slider',
               likeRowSelector: '.c-managerdiary-article-iine',
               idSelector: '.js-managerdiary-iine[data-id]',
           }
         : {
-              prefix: 'sakurazaka',
+              prefix: 'sakurazaka46',
               cardSelector: 'li.list',
               sliderSelector: '.js-managerdiary-slider',
               likeRowSelector: '.list-iine',
@@ -109,6 +109,12 @@
             .idol-diary-btn.is-error {
                 color: #b45353 !important;
             }
+            .idol-diary-btn.is-progress {
+                font: 600 11px/1 system-ui, -apple-system, "Segoe UI", sans-serif !important;
+                font-variant-numeric: tabular-nums !important;
+                padding: 5px 6px !important;
+                opacity: 0.9 !important;
+            }
         `;
         parent.append(style);
     }
@@ -150,7 +156,7 @@
 
     function getCardImages(card) {
         const container = card.querySelector(SITE_CONFIG.sliderSelector);
-        if (!container) return [];
+        if (!container || container.classList.contains('js-manager-video') || container.classList.contains('manager-video') || container.hasAttribute('data-video-id')) return [];
         const slideImgs = [...container.querySelectorAll('.slick-slide:not(.slick-cloned) img')];
         const candidates = slideImgs.length > 0 ? slideImgs : [...container.querySelectorAll('img')];
         const seen = new Set();
@@ -330,18 +336,88 @@
         return btn;
     }
 
+    function getPostDateTag(card) {
+        const raw = card.querySelector('.c-managerdiary-article__date, time, [class*="date"]')?.textContent || '';
+        const m = raw.match(/(\d{4})[.\/年-](\d{1,2})[.\/月-](\d{1,2})/);
+        if (!m) return '';
+        return `${m[1]}${m[2].padStart(2, '0')}${m[3].padStart(2, '0')}`;
+    }
+
     function enhanceCard(card, cardIndex) {
         const likeRow = card.querySelector(SITE_CONFIG.likeRowSelector);
         if (!likeRow || likeRow.hasAttribute(ATTACHED_ATTR)) return;
 
         const entries = getCardImages(card);
-        if (!entries.length) return;
+        const videoEl = card.querySelector('.js-manager-video[data-video-id], .manager-video[data-video-id], [data-video-id]');
+        if (!entries.length && !videoEl) return;
 
         likeRow.setAttribute(ATTACHED_ATTR, '1');
         const postId = getPostId(card, cardIndex);
 
         const actions = document.createElement('span');
         actions.className = 'idol-diary-actions';
+
+        // Video post (Brightcove) download button.
+        if (videoEl && !entries.length && window.__idolBrightcoveVideo) {
+            const videoId = videoEl.getAttribute('data-video-id') || '';
+            const dateTag = getPostDateTag(card);
+            const filename = dateTag
+                ? `${SITE_CONFIG.prefix}_${postId}_${dateTag}.mp4`
+                : `${SITE_CONFIG.prefix}_${postId}.mp4`;
+            const title = '下载视频 (.mp4)';
+            const videoBtn = document.createElement('button');
+            videoBtn.type = 'button';
+            videoBtn.className = 'idol-diary-btn';
+            videoBtn.title = title;
+            videoBtn.setAttribute('aria-label', title);
+            videoBtn.innerHTML = ICON_DOWNLOAD_ONE;
+            videoBtn.addEventListener('click', async (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (videoBtn.disabled) return;
+                videoBtn.disabled = true;
+                videoBtn.classList.remove('is-done', 'is-error');
+                videoBtn.classList.add('is-progress');
+                videoBtn.textContent = '0/?';
+                try {
+                    const fallbackPlayer = SITE_CONFIG.prefix === 'hinatazaka46' ? 'HkWhLTGGO' : 'HJGbcu42b';
+                    const detected = window.__idolBrightcoveVideo.detectPlayerInfo(fallbackPlayer);
+                    await window.__idolBrightcoveVideo.downloadVideo({
+                        videoId,
+                        account: videoEl.getAttribute('data-account') || detected.account,
+                        player: videoEl.getAttribute('data-player') || detected.player,
+                        filename,
+                        onProgress: (done, total) => {
+                            videoBtn.textContent = `${done}/${total}`;
+                        },
+                    });
+                    videoBtn.disabled = false;
+                    videoBtn.classList.remove('is-progress');
+                    videoBtn.classList.add('is-done');
+                    videoBtn.innerHTML = ICON_DONE;
+                    setTimeout(() => {
+                        videoBtn.classList.remove('is-done');
+                        videoBtn.innerHTML = ICON_DOWNLOAD_ONE;
+                        videoBtn.title = title;
+                    }, 5000);
+                } catch (error) {
+                    videoBtn.disabled = false;
+                    videoBtn.classList.remove('is-progress');
+                    videoBtn.classList.add('is-error');
+                    videoBtn.innerHTML = ICON_DOWNLOAD_ONE;
+                    videoBtn.title = String(error?.message || '视频下载失败');
+                    setTimeout(() => {
+                        videoBtn.classList.remove('is-error');
+                        videoBtn.title = title;
+                    }, 3000);
+                }
+            });
+            actions.append(videoBtn);
+            likeRow.append(actions);
+            return;
+        }
+
+        if (!entries.length) return;
 
         // Single / current image download button.
         const singleTitle = entries.length > 1 ? '下载当前原图' : '下载原图';

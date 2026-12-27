@@ -505,7 +505,7 @@
                     items = extractSakuraHistoryItemsFromDoc(doc);
                 }
             }
-            const folder = h3.textContent?.trim() || document.title.split('|')[0].trim() || 'sakurazaka_history';
+            const folder = h3.textContent?.trim() || document.title.split('|')[0].trim() || 'sakurazaka46_history';
             const total = items.length;
             return {
                 folder,
