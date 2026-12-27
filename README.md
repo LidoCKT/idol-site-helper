@@ -15,7 +15,7 @@
 
 ## 安装方式
 
-1. 从 [Releases](https://github.com/LidoCKT/idol-site-helper/releases) 下载 `idol-site-helper-v1.0.0.zip` 并解压到固定目录（或下载本仓库源码）。
+1. 从 [Releases](https://github.com/LidoCKT/idol-site-helper/releases) 下载 `idol-site-helper-v1.0.1.zip` 并解压到固定目录（或下载本仓库源码）。
 2. 打开 Edge（`edge://extensions/`）或 Chrome（`chrome://extensions/`），开启「开发人员模式」。
 3. 点击「加载解压缩的扩展」，选择包含 `manifest.json` 的目录即可。
 

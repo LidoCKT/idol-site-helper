@@ -171,6 +171,28 @@
                 width: 15px !important;
                 height: 15px !important;
             }
+            .idol-banner-dl-btn.site-nogi.is-hero {
+                width: 38px !important;
+                height: 38px !important;
+                right: 16px !important;
+                bottom: 16px !important;
+            }
+            .idol-banner-dl-btn.site-nogi.is-hero svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+            @media (max-width: 768px) {
+                .idol-banner-dl-btn.site-nogi.is-hero {
+                    width: 34px !important;
+                    height: 34px !important;
+                    right: 12px !important;
+                    bottom: 12px !important;
+                }
+                .idol-banner-dl-btn.site-nogi.is-hero svg {
+                    width: 16px !important;
+                    height: 16px !important;
+                }
+            }
             .idol-banner-dl-btn.site-nogi:hover:not([disabled]):not(.is-done):not(.is-error) {
                 background: #812990 !important;
                 border-color: #812990 !important;
@@ -396,6 +418,21 @@
     }
 
     function scanNogi() {
+        // 1. Main large cycling banner slides (contains more slides than the 3 right-hand thumbs)
+        const bigItems = document.querySelectorAll('.mainimg_wrap .bnr.slide-item .bnritem');
+        for (const item of bigItems) {
+            const span = item.querySelector('.img span');
+            if (!span) continue;
+            attachButton({
+                hostEl: span,
+                hoverEl: item,
+                extraClass: 'is-hero',
+                getUrl: () => extractBgUrl(span),
+                title: '下载 Banner 原图',
+            });
+        }
+
+        // 2. Right-hand small thumbnail items
         const items = document.querySelectorAll('.mainimg_wrap .thumb.slide-item-nav .item');
         for (const item of items) {
             const span = item.querySelector('span');
